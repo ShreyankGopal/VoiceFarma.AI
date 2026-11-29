@@ -98,3 +98,13 @@ export type VoiceAnswer = {
   audio_mime: string | null;
   audio_error: string | null;
 };
+
+export type NotificationEvent = {
+  id: string;
+  reminder_id: string;
+  scheduled_dose_id: string;
+  title: string;
+  message: string;
+  status: "pending" | "acknowledged";
+  created_at: string;
+};

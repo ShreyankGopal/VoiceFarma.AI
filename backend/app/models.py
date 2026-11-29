@@ -119,7 +119,10 @@ class Reminder(Base):
     __tablename__ = "reminders"
     id: Mapped[uuid.UUID] = _uuid()
     patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patients.id", ondelete="CASCADE"))
-    schedule_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("medication_schedules.id", ondelete="CASCADE"))
+    schedule_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("medication_schedules.id", ondelete="CASCADE"),
+        unique=True
+    )
     time_of_day: Mapped[time] = mapped_column(Time)
     channel: Mapped[str] = mapped_column(String(16), default="local")
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -137,6 +140,24 @@ class VoiceQuery(Base):
     needs_confirmation: Mapped[bool] = mapped_column(Boolean, default=False)
     mock: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class NotificationEvent(Base):
+    """One notification per scheduled dose occurrence – created by the reminder worker."""
+    __tablename__ = "notification_events"
+    __table_args__ = (
+        # Prevent the worker from creating two rows for the same dose in a minute
+        UniqueConstraint("scheduled_dose_id", name="uq_notification_scheduled_dose"),
+    )
+    id: Mapped[uuid.UUID] = _uuid()
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patients.id", ondelete="CASCADE"), index=True)
+    reminder_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("reminders.id", ondelete="CASCADE"))
+    scheduled_dose_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("scheduled_doses.id", ondelete="CASCADE"), unique=True)
+    title: Mapped[str] = mapped_column(String(200))
+    message: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending | acknowledged
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class PendingAction(Base):
@@ -158,3 +179,5 @@ class PendingAction(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     executed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     error_text: Mapped[str | None] = mapped_column(Text)
+
+

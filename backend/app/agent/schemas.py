@@ -101,31 +101,34 @@ TOOL_DECLARATIONS = [
     {
         "name": "set_reminder_time",
         "description": (
-            "Change the reminder time for a medicine's dose slot. REQUIRES patient "
-            "confirmation. Use when the patient wants to move a reminder to a different time."
+            "Set or update the notification time for a medication schedule. "
+            "Use when the patient asks to change when they receive a medication reminder. "
+            "This changes only the notification time, NOT the actual medication intake time. "
+            "REQUIRES patient confirmation before execution."
         ),
         "parameters": {
             "type": "object",
             "properties": {
                 "medicine_name": {
                     "type": "string",
-                    "description": "Name (or partial name) of the medicine.",
+                    "description": "Full or partial name of the medicine."
                 },
                 "slot": {
                     "type": "string",
                     "enum": ["morning", "afternoon", "evening", "night"],
-                    "description": "The dose slot whose reminder time should be changed.",
+                    "description": "Medication schedule slot."
                 },
                 "new_time": {
                     "type": "string",
-                    "description": "New reminder time in HH:MM 24-hour format, e.g. '09:30'.",
-                },
+                    "description": "Notification time in 24-hour HH:MM format, e.g. 07:45."
+                }
             },
-            "required": ["medicine_name", "slot", "new_time"],
-        },
-    },
+            "required": ["medicine_name", "slot", "new_time"]
+        }
+    }   
+
 ]
 
 READ_TOOLS: set[str] = {"list_medicines", "list_today_doses", "get_inventory"}
-WRITE_TOOLS: set[str] = {"record_dose", "update_stock", "set_reminder_time"}
+WRITE_TOOLS: set[str] = {"record_dose", "update_stock"}
 ALL_TOOLS: set[str] = READ_TOOLS | WRITE_TOOLS

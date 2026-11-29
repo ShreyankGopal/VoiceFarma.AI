@@ -83,3 +83,5 @@ memory/test_credentials.md
 android-sdk/
 .pgdata/
 backend/storage/
+backend.log
+backend/app/core/logs/

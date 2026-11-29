@@ -226,3 +226,69 @@ def ai_context(db: Session, patient_id: uuid.UUID | None = None) -> list[dict]:
             "today": {d["slot"]: d["status"] for d in mine},
         })
     return out
+
+# ### function to set / change reminders. this will behave as a calendar for the patient reminders
+
+# def set_reminder(
+#     db: Session,
+#     patient_id: uuid.UUID,
+#     medicine_name: str,
+#     slot: str,
+#     scheduled_date: date,
+#     reminder_at: datetime,
+#     channel: str = "local",
+#     enabled: bool = True,
+# ) -> Reminder:
+#     # Resolve medicine belonging to this patient.
+#     med = db.execute(
+#         select(Medicine).where(
+#             Medicine.patient_id == patient_id,
+#             Medicine.name.ilike(medicine_name),
+#             Medicine.active.is_(True),
+#         )
+#     ).scalar_one_or_none()
+
+#     if not med:
+#         raise HTTPException(404, "Medicine not found")
+
+#     # Resolve the specific scheduled dose.
+#     dose = db.execute(
+#         select(ScheduledDose).where(
+#             ScheduledDose.patient_id == patient_id,
+#             ScheduledDose.medicine_id == med.id,
+#             ScheduledDose.scheduled_date == scheduled_date,
+#             ScheduledDose.schedule_id.in_(
+#                 select(MedicationSchedule.id).where(
+#                     MedicationSchedule.slot == slot
+#                 )
+#             ),
+#         ).with_for_update()
+#     ).scalar_one_or_none()
+
+#     if not dose:
+#         raise HTTPException(404, "Scheduled dose not found")
+
+#     reminder = db.execute(
+#         select(Reminder).where(
+#             Reminder.scheduled_dose_id == dose.id,
+#             Reminder.patient_id == patient_id,
+#         ).with_for_update()
+#     ).scalar_one_or_none()
+
+#     if reminder:
+#         reminder.reminder_at = reminder_at
+#         reminder.channel = channel
+#         reminder.enabled = enabled
+#     else:
+#         reminder = Reminder(
+#             id=uuid.uuid4(),
+#             patient_id=patient_id,
+#             scheduled_dose_id=dose.id,
+#             reminder_at=reminder_at,
+#             channel=channel,
+#             enabled=enabled,
+#         )
+#         db.add(reminder)
+
+#     db.flush()
+#     return reminder

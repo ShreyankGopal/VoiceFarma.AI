@@ -247,28 +247,68 @@ def _exec_update_stock(args: dict, patient_id: uuid.UUID, db: Session) -> dict:
     return {"medicine_name": med.name, "stock_quantity": med.stock_quantity}
 
 
-def _exec_set_reminder_time(args: dict, patient_id: uuid.UUID, db: Session) -> dict:
-    schedule_id = uuid.UUID(args["schedule_id"])
+
+def _exec_set_reminder_time(
+    args: dict,
+    patient_id: uuid.UUID,
+    db: Session
+) -> dict:
+
     new_time = time.fromisoformat(args["new_time"])
+
+    # Find the patient's medication schedule
     sched = db.execute(
-        select(MedicationSchedule).where(
-            MedicationSchedule.id == schedule_id,
+        select(MedicationSchedule)
+        .join(
+            Medicine,
+            MedicationSchedule.medicine_id == Medicine.id
+        )
+        .where(
             MedicationSchedule.patient_id == patient_id,
-        ).with_for_update()
+            Medicine.patient_id == patient_id,
+            Medicine.name.ilike(args["medicine_name"]),
+            MedicationSchedule.slot == args["slot"],
+            MedicationSchedule.active.is_(True),
+            Medicine.active.is_(True),
+        )
+        .with_for_update()
     ).scalar_one_or_none()
+
     if not sched:
-        raise HTTPException(404, "Schedule not found")
-    sched.time_of_day = new_time
-    # Also update linked reminder
+        raise HTTPException(404, "Medication schedule not found")
+
+    # Find the reminder associated with this schedule
     reminder = db.execute(
-        select(Reminder).where(
-            Reminder.schedule_id == schedule_id,
+        select(Reminder)
+        .where(
+            Reminder.schedule_id == sched.id,
             Reminder.patient_id == patient_id,
-        ).with_for_update()
+        )
+        .with_for_update()
     ).scalar_one_or_none()
-    if reminder:
+
+    if not reminder:
+        reminder = Reminder(
+            id=uuid.uuid4(),
+            patient_id=patient_id,
+            schedule_id=sched.id,
+            time_of_day=new_time,
+            channel="local",
+            enabled=True,
+        )
+        db.add(reminder)
+    else:
         reminder.time_of_day = new_time
-    return {"medicine_name": args["medicine_name"], "slot": args["slot"], "new_time": args["new_time"]}
+        reminder.enabled = True
+
+    return {
+        "medicine_name": args["medicine_name"],
+        "slot": args["slot"],
+        "medication_time": sched.time_of_day.strftime("%H:%M"),
+        "reminder_time": new_time.strftime("%H:%M"),
+        "status": "reminder_updated",
+    }
+
 
 
 def execute_pending_action(action_id: uuid.UUID, patient_id: uuid.UUID, db: Session) -> dict:

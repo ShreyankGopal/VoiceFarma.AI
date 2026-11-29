@@ -10,6 +10,7 @@ import { AuthProvider } from "@/src/auth";
 import { ErrorBoundary } from "@/src/components/error-boundary";
 import { ToastProvider } from "@/src/components/Toast";
 import { addReminderTapListener } from "@/src/notifications";
+import { useReminderNotifications } from "@/src/hooks/useReminderNotifications";
 import { queryClient } from "@/src/query-client";
 
 LogBox.ignoreAllLogs(true);
@@ -17,6 +18,12 @@ LogBox.ignoreAllLogs(true);
 function ReminderRouter() {
   const router = useRouter();
   useEffect(() => addReminderTapListener((url) => router.push(url as any)), [router]);
+  return null;
+}
+
+/** Mounts the voice-notification hook once inside the authenticated session. */
+function VoiceNotificationRunner() {
+  useReminderNotifications();
   return null;
 }
 
@@ -30,6 +37,7 @@ export default function RootLayout() {
               <AuthProvider>
                 <ToastProvider>
                   <ReminderRouter />
+                  <VoiceNotificationRunner />
                   <Stack screenOptions={{ headerShown: false }}>
                     <Stack.Screen name="scan" options={{ presentation: "fullScreenModal" }} />
                     <Stack.Screen name="reminder" options={{ presentation: "modal" }} />
