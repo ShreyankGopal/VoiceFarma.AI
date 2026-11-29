@@ -1,0 +1,165 @@
+{
+  "app_name": "VoiceFarma.AI",
+  "personality": "1 iOS-Native Clean (Adapted for High Accessibility & Elderly Users)",
+  "personality_one_liner": "A calm, highly readable, and trustworthy healthcare companion that guides elderly patients through their medication routines with clarity and warmth.",
+  "color": {
+    "surface": "#F9F9F7",
+    "onSurface": "#1C1C1C",
+    "surfaceSecondary": "#FFFFFF",
+    "onSurfaceSecondary": "#1C1C1C",
+    "surfaceTertiary": "#F1F0E9",
+    "onSurfaceTertiary": "#1C1C1C",
+    "surfaceInverse": "#2B2D2C",
+    "onSurfaceInverse": "#FFFFFF",
+    "brand": "#E07A5F",
+    "onBrand": "#FFFFFF",
+    "brandPrimary": "#D7694C",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#3D8C66",
+    "onBrandSecondary": "#FFFFFF",
+    "brandTertiary": "#F2E3DF",
+    "onBrandTertiary": "#4A2C23",
+    "success": "#3D8C66",
+    "onSuccess": "#FFFFFF",
+    "warning": "#E69F00",
+    "onWarning": "#2B2D2C",
+    "error": "#C0392B",
+    "onError": "#FFFFFF",
+    "info": "#4A6FA5",
+    "onInfo": "#FFFFFF",
+    "border": "#E4E3DF",
+    "borderStrong": "#AFAEA9",
+    "divider": "#E4E3DF",
+    "muted": "#5C5E5D",
+    "pressed": "rgba(28, 28, 28, 0.05)",
+    "disabled": "rgba(28, 28, 28, 0.2)",
+    "focused": "#D7694C"
+  },
+  "typography": {
+    "displayFontFamily": "System",
+    "textFontFamily": "System",
+    "scale": {
+      "sm": 14,
+      "base": 16,
+      "lg": 18,
+      "xl": 22,
+      "2xl": 28
+    }
+  },
+  "spacing": {
+    "rule": "Generous spacing is critical for elderly users to prevent accidental taps and reduce cognitive load. Touch targets must be separated by at least 'md' spacing.",
+    "xs": 8,
+    "sm": 12,
+    "md": 16,
+    "lg": 24,
+    "xl": 32,
+    "2xl": 40,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 8,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": "1",
+  "navigation": "bottom_tabs",
+  "icon_set": "Ionicons",
+  "glassmorphism": {
+    "enabled": "false",
+    "do's": [
+      "Use only for the Voice Assistant overlay background to maintain context of the screen behind it, paired with a heavy >80% tint."
+    ],
+    "dont's": [
+      "Never use glassmorphism for cards, navigation bars, or lists, as it reduces contrast and readability for elderly users."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceInverse"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "LanguageLogin",
+      "purpose": "Select Indic language and authenticate via Phone + OTP.",
+      "states": {
+        "loading": "Spinner with 'Verifying OTP...'",
+        "empty": "N/A",
+        "error": "Inline red text 'Incorrect OTP. Try again.'"
+      },
+      "layout": "Language list as large, high-contrast touchable rows (minimum 56pt height) displaying scripts explicitly (e.g., ಕನ್ನಡ, हिन्दी). Sticky primary CTA at bottom. Numeric keypad for OTP."
+    },
+    {
+      "name": "TodaySchedule",
+      "purpose": "Primary dashboard showing today's medications bucketed by time of day.",
+      "states": {
+        "loading": "Skeleton cards mimicking medication items.",
+        "empty": "Illustration of health plus text 'No medicines scheduled for today.'",
+        "error": "Failed to load schedule. [Retry]"
+      },
+      "layout": "Vertical scroll. Group headers (Morning, Afternoon, etc.) in large bold text. Medication cards contain medicine name, dosage, and two massive side-by-side buttons: 'Skip' (outlined) and 'Taken' (solid brandSecondary)."
+    },
+    {
+      "name": "PrescriptionCaptureReview",
+      "purpose": "Review AI-extracted data from a prescription photo before adding to schedule.",
+      "states": {
+        "loading": "Processing prescription with AI... (Show tips while waiting)",
+        "empty": "N/A",
+        "error": "Could not read the image clearly. Please retake photo."
+      },
+      "layout": "Form view. AI-extracted fields are displayed. Uncertain fields are wrapped in a 'warning' colored container with an explicit 'Verify' action. A mock-mode banner shows if AI keys are missing."
+    },
+    {
+      "name": "MedicineInventory",
+      "purpose": "View all current medications and edit their stock levels.",
+      "states": {
+        "loading": "Loading medicines...",
+        "empty": "No medicines added yet. [Add Medicine]",
+        "error": "Failed to load medicines."
+      },
+      "layout": "List of cards. Each card has the medicine name, current stock number in a prominent badge, and large +/- stepper controls to easily adjust stock."
+    },
+    {
+      "name": "VoiceAssistantOverlay",
+      "purpose": "Multilingual voice interaction for health queries and schedule management.",
+      "states": {
+        "loading": "Thinking...",
+        "empty": "N/A",
+        "error": "I couldn't understand. Tap mic to try again."
+      },
+      "layout": "Bottom-sheet or full screen overlay. Central animated mic 'orb'. Must explicitly display states in large text (e.g., 'Listening...', 'Thinking...'). Shows real-time transcript above the orb. Includes an explicit 'Stop/Correct' button."
+    }
+  ],
+  "images": {
+    "onboarding_hero": {
+      "url": "https://images.unsplash.com/photo-1560885673-4e2f056f6e2a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwxfHxlbGRlcmx5JTIwaW5kaWFuJTIwc21pbGluZyUyMHNtYXJ0cGhvbmV8ZW58MHx8fHwxNzk1NzU5MTE3fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Elderly Indian woman smiling while holding her smartphone"
+    },
+    "medicine_fallback": {
+      "url": "https://images.unsplash.com/photo-1628771065518-0d82f1938462?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwyfHxtZWRpY2luZSUyMHBpbGxzJTIwcHJlc2NyaXB0aW9ufGVufDB8fHx8MTc5NTc1OTExN3ww&ixlib=rb-4.1.0&q=85",
+      "alt": "Colorful medicine pills spilling from a container"
+    }
+  },
+  "haptics": {
+    "primary_button_press": "impactLight",
+    "medicine_taken_confirm": "notificationSuccess",
+    "voice_mic_tap": "impactMedium",
+    "ai_warning_tap": "impactHeavy"
+  },
+  "instructions_to_main_agent": [
+    "ACCESSIBILITY CORE: Minimum touch target size is 56x56pt (larger than standard 44pt) for elderly users. Use `hitSlop` generously on all interactable elements. No hidden swipe gestures.",
+    "INDIC TYPOGRAPHY: Use `System` font family exclusively. React Native maps `System` to the device's native OS font which has robust, baked-in support for Devanagari, Kannada, Tamil, and Telugu ligatures. Do not force custom web fonts that break complex Indic rendering.",
+    "HIGH CONTRAST: Ensure `muted` text maintains at least 4.5:1 contrast against the background. Avoid using pure white backgrounds everywhere to prevent eye strain/glare; use the specified `surface` (#F9F9F7) off-white as the main background.",
+    "AI UNCERTAINTY FLOW: When the AI is uncertain about prescription data, wrap the specific form field in the `warning` surface color (#E69F00) and require the user to explicitly tap a 'Verify' button before the save action is enabled.",
+    "VOICE STATE MACHINE: Implement a strict state machine for the voice assistant (Idle, Listening, Processing/Thinking, Speaking). Because animations alone are not accessible, each state MUST be paired with large, highly legible text (e.g., 'I am listening...').",
+    "NO GLASSMORPHISM: Except for the Voice Assistant overlay, do not use glassmorphism. It reduces contrast and creates visual noise for older adults. Stick to solid elevated cards (shadow_tier 1)."
+  ]
+}

@@ -1,0 +1,54 @@
+name: voicefarma
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vf_owner
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in backend/.env}
+      POSTGRES_DB: voicefarma
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in backend/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vf_owner -d voicefarma"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      # Service-name networking: the backend reaches PostgreSQL at `db`, never localhost.
+      DATABASE_URL: postgresql+psycopg://vf_app:${APP_DB_PASSWORD}@db:5432/voicefarma
+      MIGRATIONS_DATABASE_URL: postgresql+psycopg://vf_owner:${DB_PASSWORD}@db:5432/voicefarma
+      STORAGE_DIR: /data/storage
+    volumes:
+      - prescription_files:/data/storage   # private prescription photos (served only via authenticated API)
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8001:8001"
+    networks: [internal]
+
+  # LEVEL 2: background worker (SKIP LOCKED job queue for missed-dose / low-stock jobs).
+  # Enable once scheduled backend jobs are introduced:
+  # worker:
+  #   build: ./backend
+  #   command: python -m app.worker
+  #   env_file: ./backend/.env
+  #   depends_on: { db: { condition: service_healthy } }
+  #   networks: [internal]
+
+volumes:
+  pgdata:
+  prescription_files:
+
+networks:
+  internal:
