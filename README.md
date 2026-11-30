@@ -1,5 +1,21 @@
 # VoiceFarma.AI — Multilingual Voice-First Prescription Companion (Level 1)
 
+## Quick Start (Docker)
+
+> **Important:** Ensure no previous Docker volumes for the project exist (e.g., `docker volume rm voicefarma_pgdata voicefarma_prescription_files`).
+
+```bash
+# Build and start all services (Postgres, backend, frontend) in one command
+docker compose up --build
+```
+
+This will:
+- Create fresh PostgreSQL data volume.
+- Run Alembic migrations automatically.
+- Start the FastAPI backend on port 8001.
+- Launch the Expo frontend on port 8081.
+
+
 Android-first Expo app + FastAPI + PostgreSQL. It reads a prescription photo (Sarvam Vision), asks the patient to verify anything uncertain, builds medicine cards and a daily schedule, sends local reminders, and answers spoken questions in Kannada, Hindi, Tamil, Telugu or English (Saaras STT → Gemini → Bulbul TTS).
 
 ```
