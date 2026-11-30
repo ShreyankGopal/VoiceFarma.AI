@@ -1,3 +1,4 @@
+# db/init/01-roles.sh
 #!/bin/sh
 # Runs once on first database start. Creates the non-owner runtime role used by
 # the API so PostgreSQL Row-Level Security policies always apply to it.

@@ -10,7 +10,7 @@ import { Button } from "@/src/components/Button";
 import { LANGUAGES, strings } from "@/src/i18n";
 import { font, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
-const HERO = "https://images.unsplash.com/photo-1560885673-4e2f056f6e2a?crop=entropy&cs=srgb&fm=jpg&q=70&w=900";
+const HERO = "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
 
 export default function LanguageScreen() {
   const { language, setLanguage, token } = useAuth();

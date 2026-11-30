@@ -67,7 +67,7 @@ export default function LoginScreen() {
                 keyboardType="phone-pad" placeholder="98765 43210" placeholderTextColor={colors.muted} maxLength={14}
                 autoFocus returnKeyType="done" onSubmitEditing={requestOtp} />
             </View>
-            <Text style={styles.hint}>Demo: 9900000001 · 9900000002</Text>
+
             {error ? <Text style={styles.error} testID="login-error">{error}</Text> : null}
             <Button testID="login-send-otp-button" label={t.getCode} loading={busy} disabled={phone.replace(/\D/g, "").length < 10}
               onPress={requestOtp} />
@@ -105,8 +105,10 @@ const useStyles = makeStyles((c) => ({
   phoneRow: { flexDirection: "row", gap: spacing.sm, alignItems: "center" },
   prefix: { fontSize: font.xl, fontWeight: "700", color: c.onSurface },
   phoneInput: { flex: 1, minWidth: 0 },
-  input: { minHeight: 60, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.borderStrong, backgroundColor: c.surfaceSecondary,
-    paddingHorizontal: spacing.md, fontSize: font.xl, color: c.onSurface },
+  input: {
+    minHeight: 60, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.borderStrong, backgroundColor: c.surfaceSecondary,
+    paddingHorizontal: spacing.md, fontSize: font.xl, color: c.onSurface
+  },
   otpInput: { textAlign: "center", letterSpacing: 8, fontSize: font.xxl },
   hint: { fontSize: font.sm, color: c.muted },
   error: { color: c.error, fontSize: font.base, fontWeight: "700" },

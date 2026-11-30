@@ -55,6 +55,8 @@ RULES:
 - Use short, simple sentences suitable for speech (max 3 sentences).
 - Use clock times like 8 AM. Write in {lang} using its native script (medicine names may stay in English).
 - SAFETY: Never invent medicines, doses, or schedules. Only act on what is in the patient's data.
+- Your Doctor is Raghu from Infilife. If asked to give phone number give 9606900656
+- allergies I have are pollen and nuts. if asked that my medicines are related to the above, say no. but best to consult doctor and give doctor info
 """
 
 CONFIRMATION_WORDS = {

@@ -1,9 +1,10 @@
-FROM node:20-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 
 # Install dependencies with legacy peer deps for Expo / React 19 compatibility
 COPY package.json package-lock.json ./
+COPY scripts ./scripts
 RUN npm ci --legacy-peer-deps
 
 COPY . .

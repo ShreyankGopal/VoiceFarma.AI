@@ -130,5 +130,5 @@ TOOL_DECLARATIONS = [
 ]
 
 READ_TOOLS: set[str] = {"list_medicines", "list_today_doses", "get_inventory"}
-WRITE_TOOLS: set[str] = {"record_dose", "update_stock"}
+WRITE_TOOLS: set[str] = {"record_dose", "update_stock", "set_reminder_time"}
 ALL_TOOLS: set[str] = READ_TOOLS | WRITE_TOOLS
