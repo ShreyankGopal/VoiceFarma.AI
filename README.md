@@ -101,7 +101,4 @@ Covers health/DB connectivity, auth required, OTP lockout, RLS patient isolation
 - Notifications cannot speak while the app is closed; the spoken reminder plays when the notification is opened.
 - Real SMS OTP is not part of Level 1.
 
-## 9. Roadmap (extension points already in place)
-- **Level 2** – `backend/app/agent/tools.py` holds the FastMCP tool surface (record dose, update stock…) for Gemini tool calling; `docker-compose.yml` has a commented `worker` service for a `SKIP LOCKED` job queue with leases/retries/idempotency.
-- **Level 3** – `voice_queries` table stores Q&A for conversational memory/rolling summaries; caregivers, missed-dose and low-stock alerts.
-- **Level 4** – offline write sync, streaming voice, WhatsApp/calendar, monitoring.
+
