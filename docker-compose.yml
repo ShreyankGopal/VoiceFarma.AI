@@ -6,25 +6,46 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
-
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: vf_demo_admin
       POSTGRES_DB: vf_db
       APP_DB_PASSWORD: vf_demo_app
-
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
-
-
-
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d vf_db"]
       interval: 3s
       timeout: 3s
       retries: 20
+    networks:
+      - internal
 
+  # Ensure the runtime database role exists
+  db-init:
+    image: postgres:16-alpine
+    restart: "no"
+    environment:
+      PGPASSWORD: vf_demo_admin
+    entrypoint: ["/bin/sh", "-c"]
+    command: |
+      set -e
+
+      if [ "$$(psql -h db -U postgres -d vf_db -tAc "SELECT 1 FROM pg_roles WHERE rolname='vf_app'")" != "1" ]; then
+        echo "Creating vf_app role..."
+        psql -h db -U postgres -d vf_db -v ON_ERROR_STOP=1 -c "CREATE ROLE vf_app LOGIN PASSWORD 'vf_demo_app' NOSUPERUSER NOBYPASSRLS"
+      else
+        echo "vf_app already exists; updating password..."
+        psql -h db -U postgres -d vf_db -v ON_ERROR_STOP=1 -c "ALTER ROLE vf_app WITH LOGIN PASSWORD 'vf_demo_app' NOSUPERUSER NOBYPASSRLS"
+      fi
+
+      psql -h db -U postgres -d vf_db -v ON_ERROR_STOP=1 -c "GRANT CONNECT ON DATABASE vf_db TO vf_app"
+
+      echo "Database role initialization complete."
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - internal
 
@@ -33,11 +54,8 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-
     restart: unless-stopped
-
     environment:
-      # Database
       DB_HOST: db
       DB_PORT: "5432"
       DB_NAME: vf_db
@@ -47,36 +65,30 @@ services:
       DATABASE_URL: postgresql+psycopg://vf_app:vf_demo_app@db:5432/vf_db
       MIGRATIONS_DATABASE_URL: postgresql+psycopg://postgres:vf_demo_admin@db:5432/vf_db
 
-      # AI API keys (public hackathon demo keys)
       SARVAM_API_KEY: "sk_6m2x9mpq_UDu4grZEJPTAJnHuwZa2L1UP"
-      GEMINI_API_KEY: "AQ.Ab8RN6ItkMjimEOCWq9H0NbyVxTfoLwDr4NWDBP0H58g6DfPsA"
+      GEMINI_API_KEY: "AQ.Ab8RN6KfxcZM5AnedoYXp-a8PHEi5hFzbalxvKAqteXeP46cXg"
 
-      # Models and TTS
       GEMINI_MODEL: gemini-3.1-flash-lite
       GEMINI_FALLBACK_MODEL: gemini-3.1-flash-lite
       SARVAM_TTS_MODEL: bulbul:v3
       SARVAM_TTS_SPEAKER: ishita
 
-      # Authentication (demo only)
       JWT_SECRET: 7f8c2a91e4b60d3a5c8f1e2b7d4a6c903e5f8a1b2c4d6e8f0a1b3c5d7e9f0a2b
       OTP_PEPPER: 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b
       JWT_EXPIRE_MINUTES: "43200"
       DEMO_OTP_MODE: "true"
 
-      # Storage and CORS
       STORAGE_DIR: /data/storage
-      CORS_ORIGINS: "http://localhost:8081,http://127.0.0.1:8081" 
-
+      CORS_ORIGINS: "http://localhost:8081,http://127.0.0.1:8081"
     volumes:
       - prescription_files:/data/storage
-
     depends_on:
       db:
         condition: service_healthy
-
+      db-init:
+        condition: service_completed_successfully
     ports:
       - "8001:8001"
-
     networks:
       - internal
 
@@ -85,27 +97,20 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-
     restart: unless-stopped
-
     environment:
       EXPO_PUBLIC_API_URL: http://localhost:8001
-
     ports:
       - "8081:8081"
-
     depends_on:
       backend:
         condition: service_healthy
-
     networks:
       - internal
 
-# Persistent storage
 volumes:
   pgdata:
   prescription_files:
 
-# Internal service network
 networks:
   internal:
